@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard – TechStore</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <nav id="navbar">
+    <div class="logo"><a href="index.html" style="text-decoration:none;color:inherit"><span class="logo-icon">⚡</span> TechStore</a></div>
+    <div class="nav-links">
+      <span id="userChip" class="user-chip"></span>
+      <a href="index.html" class="nav-btn">Shop</a>
+      <a href="orders.html" class="nav-btn">Orders</a>
+      <a href="dashboard.html" class="nav-btn active" id="navAdmin">Admin</a>
+      <button class="nav-btn hidden" id="navAuth" onclick="openAuth()">Sign In</button>
+      <button class="nav-btn hidden" id="navLogout" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <main class="main">
+    <div class="admin-top-row">
+      <h1 class="section-title" style="margin:0">Admin Dashboard</h1>
+      <button class="btn btn-primary" onclick="openAddProduct()">+ Add Product</button>
+    </div>
+    <div class="admin-grid" id="adminMetrics"></div>
+    <div class="tabs" id="adminTabs">
+      <div class="tab active" onclick="adminTab('products',this)">Products</div>
+      <div class="tab" onclick="adminTab('orders',this)">All Orders</div>
+    </div>
+    <div id="adminTabContent"></div>
+  </main>
+
+  <!-- Add/Edit Product Modal -->
+  <div class="modal-bg hidden" id="addProductModal">
+    <div class="modal">
+      <h2 id="addProductTitle">Add Product</h2>
+      <div id="addProductForm"></div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="modal-bg hidden" id="authModal">
+    <div class="modal">
+      <h2 id="authTitle">Sign In</h2>
+      <div id="authForm"></div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="auth.js"></script>
+  <script src="cart.js"></script>
+  <script src="app.js"></script>
+  <script src="admin.js"></script>
+  <script>
+    initApp();
+    const user = getUser();
+    if (!user || !user.admin) {
+      document.querySelector('main').innerHTML = `
+        <div style="text-align:center;padding:60px 20px">
+          <div style="font-size:48px;margin-bottom:16px">🔒</div>
+          <h2 style="margin-bottom:8px">Admin Access Required</h2>
+          <p class="muted-text" style="margin-bottom:20px">Please sign in with admin credentials to access this page.</p>
+          <button class="btn btn-primary" onclick="openAuth()">Sign In as Admin</button>
+          <p class="muted-text" style="margin-top:12px;font-size:12px">Demo: admin@techstore.in / admin123</p>
+        </div>`;
+    } else {
+      renderAdmin();
+    }
+  </script>
+</body>
+</html>

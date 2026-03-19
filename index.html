@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechStore – Electronics & Tech</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- CART PANEL -->
+  <div class="cart-panel" id="cartPanel">
+    <div class="cart-header">
+      <span class="cart-title">Shopping Cart</span>
+      <button class="close-btn" onclick="toggleCart()">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-total">
+      <div class="total-row"><span>Subtotal</span><span id="subtotal">₹0</span></div>
+      <div class="total-row"><span>Shipping</span><span>₹99</span></div>
+      <div class="total-row bold"><span>Total</span><span id="grandTotal">₹99</span></div>
+      <button class="btn btn-primary btn-full" onclick="checkout()">Proceed to Checkout</button>
+    </div>
+  </div>
+
+  <!-- NAVIGATION -->
+  <nav id="navbar">
+    <div class="logo"><span class="logo-icon">⚡</span> TechStore</div>
+    <div class="nav-links">
+      <span id="userChip" class="user-chip"></span>
+      <a href="index.html" class="nav-btn active">Shop</a>
+      <a href="orders.html" class="nav-btn">Orders</a>
+      <a href="dashboard.html" class="nav-btn" id="navAdmin" style="display:none">Admin</a>
+      <button class="nav-btn" id="navAuth" onclick="openAuth()">Sign In</button>
+      <button class="nav-btn hidden" id="navLogout" onclick="logout()">Logout</button>
+      <button class="nav-btn cart-nav-btn" onclick="toggleCart()">
+        Cart <span class="badge" id="cartCount">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN SHOP -->
+  <main class="main">
+    <div class="shop-header">
+      <h1 class="section-title">Electronics &amp; Tech</h1>
+      <input type="text" id="searchBox" placeholder="Search products..." oninput="renderProducts()" class="search-input">
+    </div>
+    <div class="filter-row" id="filterRow"></div>
+    <div class="grid" id="productGrid"></div>
+  </main>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-bg hidden" id="authModal">
+    <div class="modal">
+      <h2 id="authTitle">Sign In</h2>
+      <div id="authForm"></div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="auth.js"></script>
+  <script src="cart.js"></script>
+  <script src="shop.js"></script>
+  <script src="app.js"></script>
+  <script>
+    initApp();
+    renderProducts();
+  </script>
+</body>
+</html>

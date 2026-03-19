@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Detail – TechStore</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+  <div class="cart-panel" id="cartPanel">
+    <div class="cart-header">
+      <span class="cart-title">Shopping Cart</span>
+      <button class="close-btn" onclick="toggleCart()">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-total">
+      <div class="total-row"><span>Subtotal</span><span id="subtotal">₹0</span></div>
+      <div class="total-row"><span>Shipping</span><span>₹99</span></div>
+      <div class="total-row bold"><span>Total</span><span id="grandTotal">₹99</span></div>
+      <button class="btn btn-primary btn-full" onclick="checkout()">Proceed to Checkout</button>
+    </div>
+  </div>
+
+  <nav id="navbar">
+    <div class="logo"><a href="index.html" style="text-decoration:none;color:inherit"><span class="logo-icon">⚡</span> TechStore</a></div>
+    <div class="nav-links">
+      <span id="userChip" class="user-chip"></span>
+      <a href="index.html" class="nav-btn">Shop</a>
+      <a href="orders.html" class="nav-btn">Orders</a>
+      <a href="admin/dashboard.html" class="nav-btn" id="navAdmin" style="display:none">Admin</a>
+      <button class="nav-btn" id="navAuth" onclick="openAuth()">Sign In</button>
+      <button class="nav-btn hidden" id="navLogout" onclick="logout()">Logout</button>
+      <button class="nav-btn cart-nav-btn" onclick="toggleCart()">Cart <span class="badge" id="cartCount">0</span></button>
+    </div>
+  </nav>
+
+  <main class="main">
+    <a href="index.html" class="btn btn-secondary" style="display:inline-block;margin-bottom:20px">← Back to Shop</a>
+    <div id="detailContent"></div>
+  </main>
+
+  <div class="modal-bg hidden" id="authModal">
+    <div class="modal">
+      <h2 id="authTitle">Sign In</h2>
+      <div id="authForm"></div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="auth.js"></script>
+  <script src="cart.js"></script>
+  <script src="app.js"></script>
+  <script>
+    initApp();
+    const params = new URLSearchParams(window.location.search);
+    const pid = parseInt(params.get('id'));
+    const p = PRODUCTS.find(x => x.id === pid);
+    if (p) {
+      document.title = p.name + ' – TechStore';
+      const reviews = [
+        {u:'Ravi K.', t:'Absolutely love it! Best purchase this year.', s:5},
+        {u:'Priya M.', t:'Great quality, fast delivery. Highly recommend.', s:4},
+        {u:'Amit S.', t:'Works perfectly, totally worth the price.', s:5}
+      ];
+      document.getElementById('detailContent').innerHTML = `
+        <div class="prod-detail">
+          <div>
+            <div class="prod-detail-img">${p.emoji}</div>
+          </div>
+          <div>
+            <span class="tag">${p.cat}</span>
+            <h2 class="prod-name">${p.name}</h2>
+            <div class="stars">${'★'.repeat(Math.floor(p.rating))}${'☆'.repeat(5-Math.floor(p.rating))}</div>
+            <div class="rating-sub">${p.rating}/5 · ${p.reviews} reviews</div>
+            <div class="prod-price">₹${p.price.toLocaleString()}</div>
+            <p class="prod-desc">${p.desc}</p>
+            <div class="specs-table">
+              ${Object.entries(p.specs).map(([k,v])=>`
+                <div class="spec-row">
+                  <span class="spec-key">${k}</span>
+                  <span class="spec-val">${v}</span>
+                </div>`).join('')}
+            </div>
+            <button class="btn btn-primary btn-full" onclick="addToCart(${p.id})">Add to Cart</button>
+          </div>
+        </div>
+        <div class="reviews-section">
+          <div class="reviews-title">Customer Reviews</div>
+          ${reviews.map(rv=>`
+            <div class="review-item">
+              <div class="review-header">
+                <span class="review-user">${rv.u}</span>
+                <span class="stars" style="font-size:12px">${'★'.repeat(rv.s)}</span>
+              </div>
+              <div class="review-text">${rv.t}</div>
+            </div>`).join('')}
+        </div>`;
+    } else {
+      document.getElementById('detailContent').innerHTML = '<p>Product not found.</p>';
+    }
+  </script>
+</body>
+</html>

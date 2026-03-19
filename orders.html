@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders – TechStore</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+  <div class="cart-panel" id="cartPanel">
+    <div class="cart-header">
+      <span class="cart-title">Shopping Cart</span>
+      <button class="close-btn" onclick="toggleCart()">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-total">
+      <div class="total-row"><span>Subtotal</span><span id="subtotal">₹0</span></div>
+      <div class="total-row"><span>Shipping</span><span>₹99</span></div>
+      <div class="total-row bold"><span>Total</span><span id="grandTotal">₹99</span></div>
+      <button class="btn btn-primary btn-full" onclick="checkout()">Proceed to Checkout</button>
+    </div>
+  </div>
+
+  <nav id="navbar">
+    <div class="logo"><a href="index.html" style="text-decoration:none;color:inherit"><span class="logo-icon">⚡</span> TechStore</a></div>
+    <div class="nav-links">
+      <span id="userChip" class="user-chip"></span>
+      <a href="index.html" class="nav-btn">Shop</a>
+      <a href="orders.html" class="nav-btn active">Orders</a>
+      <a href="dashboard.html" class="nav-btn" id="navAdmin" style="display:none">Admin</a>
+      <button class="nav-btn" id="navAuth" onclick="openAuth()">Sign In</button>
+      <button class="nav-btn hidden" id="navLogout" onclick="logout()">Logout</button>
+      <button class="nav-btn cart-nav-btn" onclick="toggleCart()">Cart <span class="badge" id="cartCount">0</span></button>
+    </div>
+  </nav>
+
+  <main class="main">
+    <h1 class="section-title">My Orders</h1>
+    <div id="ordersContent"></div>
+  </main>
+
+  <!-- Order Detail Modal -->
+  <div class="modal-bg hidden" id="orderModal">
+    <div class="modal" style="max-width:500px">
+      <h2>Order Details</h2>
+      <div id="orderDetailContent"></div>
+      <div class="btn-row"><button class="btn btn-secondary" onclick="document.getElementById('orderModal').classList.add('hidden')">Close</button></div>
+    </div>
+  </div>
+
+  <div class="modal-bg hidden" id="authModal">
+    <div class="modal">
+      <h2 id="authTitle">Sign In</h2>
+      <div id="authForm"></div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="auth.js"></script>
+  <script src="cart.js"></script>
+  <script src="app.js"></script>
+  <script>
+    initApp();
+    function renderOrders() {
+      const el = document.getElementById('ordersContent');
+      const user = getUser();
+      if (!user) {
+        el.innerHTML = '<p class="muted-text">Please <a href="#" onclick="openAuth()">sign in</a> to view your orders.</p>';
+        return;
+      }
+      const orders = getOrders();
+      if (!orders.length) { el.innerHTML = '<p class="muted-text">No orders yet. <a href="index.html">Start shopping</a></p>'; return; }
+      el.innerHTML = `<div class="table-wrap"><table class="data-table"><thead><tr>
+        <th>Order ID</th><th>Items</th><th>Total</th><th>Date</th><th>Status</th><th></th>
+      </tr></thead><tbody>
+        ${orders.map(o=>`<tr>
+          <td class="fw-medium">${o.id}</td>
+          <td>${o.items.map(i=>i.name).join(', ')}</td>
+          <td>₹${o.total.toLocaleString()}</td>
+          <td>${o.date}</td>
+          <td><span class="status-badge status-${o.status.toLowerCase()}">${o.status}</span></td>
+          <td><button class="btn btn-secondary btn-sm" onclick="viewOrder('${o.id}')">View</button></td>
+        </tr>`).join('')}
+      </tbody></table></div>`;
+    }
+
+    function viewOrder(id) {
+      const o = getOrders().find(x => x.id === id);
+      const steps = ['Order Placed','Processing','Shipped','Delivered'];
+      const stepIdx = ['Processing','Shipped','Delivered'].indexOf(o.status) + 1;
+      document.getElementById('orderDetailContent').innerHTML = `
+        <div class="order-meta">
+          <div class="meta-row"><span class="meta-key">Order ID</span><span class="fw-medium">${o.id}</span></div>
+          <div class="meta-row"><span class="meta-key">Date</span><span>${o.date}</span></div>
+          <div class="meta-row"><span class="meta-key">Status</span><span class="status-badge status-${o.status.toLowerCase()}">${o.status}</span></div>
+          <div class="meta-row"><span class="meta-key">Address</span><span>${o.address}</span></div>
+        </div>
+        <div class="order-items-list">
+          ${o.items.map(i=>`<div class="order-item-row"><span>${i.name} × ${i.qty}</span><span>₹${(i.price*i.qty).toLocaleString()}</span></div>`).join('')}
+          <div class="order-item-row fw-medium" style="border-top:0.5px solid #ccc;padding-top:8px;margin-top:4px"><span>Total</span><span>₹${o.total.toLocaleString()}</span></div>
+        </div>
+        <div class="tracking-section">
+          <div class="tracking-label">Tracking</div>
+          ${steps.map((step,i)=>`
+            <div class="track-step">
+              <div class="track-dot ${i<=stepIdx?'done':''}"></div>
+              <span class="${i<=stepIdx?'':'muted-text'}">${step}</span>
+            </div>`).join('')}
+        </div>`;
+      document.getElementById('orderModal').classList.remove('hidden');
+    }
+
+    renderOrders();
+  </script>
+</body>
+</html>
